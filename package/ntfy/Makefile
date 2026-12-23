@@ -1,12 +1,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=ntfy
-PKG_VERSION:=2.38.4
+PKG_VERSION:=2.39.0
 PKG_RELEASE:=1
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/binwiederhier/ntfy/tar.gz/v$(PKG_VERSION)?
-PKG_HASH:=c88ac398d05fcd89b25f20a139935b57d4256ff3d284eb3e9661145b942dba96
+PKG_HASH:=6d811e503c773ad39033c3086b2a0a172aafcc0c2f028e77fff30d5cd1e8d524
 
 PKG_MAINTAINER:=Rosa Hase <github@smnx.addy.io>
 PKG_LICENSE:=Apache-2.0
