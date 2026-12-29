@@ -26,7 +26,7 @@ GO_PKG_LDFLAGS_X:= \
 GO_PKG_TAGS:=sqlite_omit_load_extension,osusergo,netgo,libsqlite3
 
 include $(INCLUDE_DIR)/package.mk
--include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk
+include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk
 
 
 define Package/ntfy
@@ -46,7 +46,7 @@ endef
 
 define Package/ntfy/conffiles
 /etc/config/ntfy
-/etc/ntfy/server.yml
+/etc/ntfy/
 endef
 
 NPM_ENV:= \
@@ -64,20 +64,9 @@ define Build/Prepare
 	touch $(PKG_BUILD_DIR)/server/docs/index.html
 endef
 
-# The prebuilt native rollup binary npm resolves for linux-x64 is linked against
-# a newer glibc than the SDK container provides, and rollup has no JS fallback.
-# vite-plugin-pwa pulls it in through workbox-build when it emits the service
-# worker. Swap in the platform-independent WASM build that rollup itself names
-# as the substitute; package.json and the lockfile stay untouched, so npm ci
-# keeps resolving the pinned dependency set.
 define Build/Compile/web
 	cd $(PKG_BUILD_DIR)/web && \
 		$(NPM_ENV) npm ci && \
-		rollup_version=`node -p "require('./node_modules/rollup/package.json').version"` && \
-		$(NPM_ENV) npm install --no-save --no-package-lock --ignore-scripts --legacy-peer-deps \
-			@rollup/wasm-node@$$$$rollup_version && \
-		rm -rf node_modules/rollup && \
-		mv node_modules/@rollup/wasm-node node_modules/rollup && \
 		$(NPM_ENV) npm run build && \
 		mv build/index.html build/app.html && \
 		rm -f build/config.js && \
@@ -100,10 +89,7 @@ define Package/ntfy/install
 	$(INSTALL_CONF) ./files/ntfy.config $(1)/etc/config/ntfy
 
 	$(INSTALL_DIR) $(1)/etc/ntfy
-	$(INSTALL_CONF) ./files/server.yml $(1)/etc/ntfy/server.yml
-
-	$(INSTALL_DIR) $(1)/lib/upgrade/keep.d
-	$(INSTALL_DATA) ./files/ntfy.upgrade $(1)/lib/upgrade/keep.d/ntfy
+	install -m0640 ./files/server.yml $(1)/etc/ntfy/server.yml
 endef
 
 $(eval $(call GoBinPackage,ntfy))
